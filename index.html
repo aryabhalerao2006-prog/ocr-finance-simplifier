@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Universal Finance Text Simplifier</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+}
+
+header {
+    background: #0b3c5d;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+button {
+    background: #0b3c5d;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+textarea {
+    width: 100%;
+    height: 200px;
+    margin-top: 10px;
+    padding: 10px;
+    font-family: monospace;
+}
+
+.highlight {
+    background-color: #fff3cd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📘 Finance OCR Universal Simplifier</h1>
+<p>Simplifies complex financial language automatically</p>
+</header>
+
+<div class="container">
+
+<input type="file" id="imageInput" accept="image/*">
+<br><br>
+<button onclick="doOCR()">Run OCR</button>
+<button onclick="simplifyText()">Simplify Finance Text</button>
+
+<p id="progress"></p>
+
+<h3>Original OCR Text</h3>
+<textarea id="ocrText"></textarea>
+
+<h3>Simplified Explanation</h3>
+<textarea id="simpleText"></textarea>
+
+</div>
+
+<script>
+// 🔹 Known Finance Dictionary
+const financeDictionary = {
+    depreciation: "loss of value of an asset over time",
+    liquidity: "how easily money can be converted into cash",
+    assets: "things owned that have value",
+    liabilities: "money that must be paid",
+    equity: "owner’s share in business",
+    amortization: "spreading cost over a period",
+    revenue: "money earned",
+    profit: "money left after expenses",
+    interest: "extra money paid for borrowing",
+    dividend: "profit shared with owners",
+    inflation: "rise in prices over time",
+    tax: "money paid to government",
+    loan: "money borrowed",
+    capital: "money used to run business",
+    expenditure: "money spent",
+    turnover: "total sales",
+    gst: "government tax on goods and services"
+};
+
+// 🔹 Finance word detection patterns
+const financePatterns = [
+    /rate/i, /tax/i, /income/i, /expense/i, /cost/i,
+    /loan/i, /credit/i, /debit/i, /interest/i,
+    /investment/i, /profit/i, /loss/i, /balance/i,
+    /statement/i, /account/i, /percentage/i, /%/
+];
+
+function doOCR() {
+    const file = document.getElementById("imageInput").files[0];
+    if (!file) return alert("Upload image");
+
+    document.getElementById("progress").innerText = "Running OCR...";
+
+    Tesseract.recognize(file, "eng", {
+        logger: m => {
+            if (m.status === "recognizing text") {
+                document.getElementById("progress").innerText =
+                    `OCR Progress: ${Math.round(m.progress * 100)}%`;
+            }
+        }
+    }).then(({ data: { text } }) => {
+        document.getElementById("ocrText").value = text;
+        document.getElementById("progress").innerText = "OCR Completed";
+    });
+}
+
+function simplifyText() {
+    const text = document.getElementById("ocrText").value;
+    let simplifiedText = "";
+
+    const words = text.split(/\s+/);
+
+    words.forEach(word => {
+        const cleanWord = word.toLowerCase().replace(/[^a-z%]/g, "");
+
+        if (financeDictionary[cleanWord]) {
+            simplifiedText += `${word} (${financeDictionary[cleanWord]}) `;
+        }
+        else if (financePatterns.some(p => p.test(cleanWord))) {
+            simplifiedText += `${word} (financial term related to money or transactions) `;
+        }
+        else {
+            simplifiedText += word + " ";
+        }
+    });
+
+    document.getElementById("simpleText").value = simplifiedText;
+}
+</script>
+
+</body>
+</html>
